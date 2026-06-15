@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Drukuj adres</title>
+<style>
+  @page { size: A4 portrait; margin: 0; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #e0e0e0;
+    font-family: Arial, Helvetica, sans-serif;
+  }
+
+  .a4-page {
+    width: 210mm;
+    height: 297mm;
+    background: white;
+    position: relative;
+    overflow: hidden;
+    margin: 0 auto;
+  }
+
+  @media print {
+    body { background: white; }
+    .a4-page { margin: 0; box-shadow: none; }
+  }
+
+  .fold {
+    position: absolute;
+    left: 0;
+    width: 210mm;
+    height: 0;
+    border-top: 0.3mm dashed #ccc;
+    pointer-events: none;
+  }
+  .fold-label {
+    position: absolute;
+    right: 5mm;
+    font-size: 6pt;
+    color: #bbb;
+    margin-top: 0.8mm;
+  }
+  .window-outline {
+    position: absolute;
+    border: 0.3mm dashed #b0d0f0;
+  }
+  .address {
+    position: absolute;
+    color: #000;
+    line-height: 1.5;
+  }
+  .address-line {
+    display: block;
+  }
+
+  /* Pasek "Drukuj" — widoczny tylko na ekranie, ukryty przy druku */
+  .print-bar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    background: #1976d2;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 9999;
+    font-family: -apple-system, sans-serif;
+    font-size: 14px;
+  }
+  .print-bar button {
+    background: white;
+    color: #1976d2;
+    border: none;
+    padding: 7px 18px;
+    border-radius: 5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .print-bar button:hover { background: #e3f2fd; }
+  .print-bar .close-btn {
+    margin-left: auto;
+    background: transparent;
+    color: white;
+    font-size: 20px;
+    font-weight: 300;
+    padding: 4px 10px;
+  }
+  .print-bar .close-btn:hover { background: rgba(255,255,255,0.2); }
+
+  @media print {
+    .print-bar { display: none; }
+  }
+</style>
+</head>
+<body>
+
+{% set presets = {
+  'dl_left_bottom':  {'folds': [99, 198],  'win': {'top': 148, 'left': 20,  'w': 90, 'h': 35}},
+  'dl_left_upper':   {'folds': [99, 198],  'win': {'top': 105, 'left': 20,  'w': 90, 'h': 35}},
+  'dl_right':        {'folds': [99, 198],  'win': {'top': 57,  'left': 110, 'w': 90, 'h': 35}},
+  'c5_half':         {'folds': [148.5],    'win': {'top': 168, 'left': 20,  'w': 90, 'h': 35}},
+  'c4_flat':         {'folds': [],         'win': {'top': 40,  'left': 20,  'w': 90, 'h': 35}},
+  'de_din_lang':     {'folds': [99, 198],  'win': {'top': 148, 'left': 20,  'w': 90, 'h': 40}},
+  'de_din_lang_hoch':{'folds': [99, 198],  'win': {'top': 107, 'left': 20,  'w': 90, 'h': 40}},
+  'de_c5':           {'folds': [148.5],    'win': {'top': 163, 'left': 20,  'w': 90, 'h': 40}},
+  'de_c4':           {'folds': [],         'win': {'top': 40,  'left': 20,  'w': 90, 'h': 40}}
+} %}
+
+{% set s = settings %}
+{% set p = presets.get(s.preset, presets['dl_left_bottom']) %}
+{% set win = p.win %}
+{% set top  = win.top  + (s.offset_y | default(0)) %}
+{% set left = win.left + (s.offset_x | default(0)) %}
+
+<!-- Pasek akcji — POZA stroną A4, nie wpływa na wydruk -->
+<div class="print-bar">
+  <span>Marginesy druku: <strong>Brak (None)</strong></span>
+  <button onclick="window.print()">🖨 Drukuj (Ctrl+P)</button>
+  <button class="close-btn" onclick="window.close()">✕</button>
+</div>
+
+<!-- Strona A4 -->
+<div class="a4-page">
+
+  <!-- Linie składania -->
+  {% for y in p.folds %}
+  <div class="fold" style="top: {{ y }}mm;"></div>
+  <div class="fold-label" style="top: {{ y }}mm;">✂&nbsp;&nbsp;złóż tutaj</div>
+  {% endfor %}
+
+  <!-- Zarys okienka -->
+  <div class="window-outline" style="
+    top: {{ top }}mm;
+    left: {{ left }}mm;
+    width: {{ win.w }}mm;
+    height: {{ win.h }}mm;">
+  </div>
+
+  <!-- Adres -->
+  <div class="address" style="
+    top: {{ top + 1 }}mm;
+    left: {{ left + 1.5 }}mm;
+    width: {{ win.w - 3 }}mm;
+    font-size: {{ s.font_size | default(10) }}pt;">
+    {% for line in s.lines %}
+    <span class="address-line" style="font-weight: {{ 'bold' if (s.bold | default([]))[loop.index0] else 'normal' }};">{{ line }}</span>
+    {% endfor %}
+  </div>
+
+</div><!-- end .a4-page -->
+
+</body>
+</html>

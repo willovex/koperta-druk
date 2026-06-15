@@ -1,0 +1,25 @@
+name: "Koperta — Drukowanie Adresów"
+version: "1.0.0"
+slug: koperta_druk
+description: "Przygotowywanie i drukowanie adresów na kopertach z okienkiem"
+url: "https://github.com/home-assistant/addons"
+arch:
+  - aarch64
+  - amd64
+  - armhf
+  - armv7
+  - i386
+startup: application
+boot: auto
+ingress: true
+ingress_port: 7099
+ports:
+  7099/tcp: 7099
+ports_description:
+  7099/tcp: "Web UI"
+panel_icon: mdi:email-seal-outline
+panel_title: "Koperta"
+map:
+  - config:rw
+options: {}
+schema: {}
